@@ -59,10 +59,16 @@ pub const trait AsArray: ~const AsSlice
     fn as_mut_array(&mut self) -> &mut [Self::Elem; Self::LENGTH];
 
     /// Returns self as a pinned array-slice
-    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; Self::LENGTH]>;
+    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; Self::LENGTH]>
+    {
+        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_array())}
+    }
 
     /// Returns self as a pinned mutable array-slice
-    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; Self::LENGTH]>;
+    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; Self::LENGTH]>
+    {
+        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_mut_array())}
+    }
 }
 
 const impl<T, const LENGTH: usize> AsArray for [T; LENGTH]
@@ -77,14 +83,6 @@ const impl<T, const LENGTH: usize> AsArray for [T; LENGTH]
     {
         unsafe {core::mem::transmute(self)}
     }
-    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; Self::LENGTH]>
-    {
-        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_array())}
-    }
-    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; Self::LENGTH]>
-    {
-        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_mut_array())}
-    }
 }
 
 /*#[cfg(feature = "alloc")]
@@ -95,23 +93,15 @@ where
 {
     const LENGTH: usize = T::LENGTH;
 
-    fn as_array(&self) -> &[Self::Elem; Self::LENGTH]
+    fn as_array(&self) -> &[Self::Elem; T::LENGTH]
     {
-        let arr = (**self).as_array();
-        arr
+        let arr: &T = self;
+        unsafe {core::mem::transmute(arr.as_array())}
     }
-    fn as_mut_array(&self) -> &[Self::Elem; Self::LENGTH]
+    fn as_mut_array(&mut self) -> &mut [Self::Elem; T::LENGTH]
     {
-        let arr = (**self).as_array_mut();
-        arr
-    }
-    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; Self::LENGTH]>
-    {
-        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_array())}
-    }
-    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; Self::LENGTH]>
-    {
-        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_mut_array())}
+        let arr: &mut T = self;
+        unsafe {core::mem::transmute(arr.as_mut_array())}
     }
 }*/
 
@@ -129,13 +119,5 @@ const impl<T, const N: usize> AsArray for alloc::boxed::Box<[T; N]>
     {
         let a: &mut [T; N] = self;
         unsafe {core::mem::transmute(a)}
-    }
-    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; Self::LENGTH]>
-    {
-        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_array())}
-    }
-    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; Self::LENGTH]>
-    {
-        unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_mut_array())}
     }
 }

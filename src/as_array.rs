@@ -88,39 +88,21 @@ const impl<T, const LENGTH: usize> AsArray for [T; LENGTH]
     }
 }
 
-/*#[cfg(feature = "alloc")]
+#[cfg(feature = "alloc")]
 const impl<T> AsArray for alloc::boxed::Box<T>
 where
     T: ~const AsArray,
-    [(); T::LENGTH]:
 {
     const LENGTH: usize = T::LENGTH;
 
-    fn as_array(&self) -> &[Self::Elem; gca!(T::LENGTH)]
+    fn as_array(&self) -> &[Self::Elem; gca!(Self::LENGTH)]
     {
         let arr: &T = self;
         unsafe {core::mem::transmute(arr.as_array())}
     }
-    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(T::LENGTH)]
+    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(Self::LENGTH)]
     {
         let arr: &mut T = self;
         unsafe {core::mem::transmute(arr.as_mut_array())}
-    }
-}*/
-
-#[cfg(feature = "alloc")]
-const impl<T, const N: usize> AsArray for alloc::boxed::Box<[T; N]>
-{
-    const LENGTH: usize = N;
-
-    fn as_array(&self) -> &[Self::Elem; gca!(Self::LENGTH)]
-    {
-        let a: &[T; N] = self;
-        unsafe {core::mem::transmute(a)}
-    }
-    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(Self::LENGTH)]
-    {
-        let a: &mut [T; N] = self;
-        unsafe {core::mem::transmute(a)}
     }
 }

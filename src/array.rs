@@ -9,7 +9,6 @@ use super::*;
 ///
 /// ```rust
 /// #![feature(const_trait_impl)]
-/// #![feature(generic_const_exprs)]
 ///
 /// use array_trait::*;
 /// 
@@ -19,8 +18,6 @@ use super::*;
 /// 
 /// /// The trait can be used in a function like this:
 /// const fn first<'a, T: ~const Array>(array: &'a T) -> Option<&'a <T as AsSlice>::Elem>
-/// where
-///     [(); T::LENGTH]: // This is required for now.
 /// {
 ///     array.as_array().first()
 /// }
@@ -69,9 +66,7 @@ mod test
         const A: Arr3 = [1, 2, 3];
 
         /// The trait can be used in a function like this:
-        const fn first<'a, T: ~const Array>(array: &'a T) -> Option<&'a <T as AsSlice>::Elem>
-        where
-            [(); T::LENGTH]: // This is required for now.
+        const fn first<T: ~const Array>(array: &T) -> Option<&<T as AsSlice>::Elem>
         {
             array.as_array().first()
         }

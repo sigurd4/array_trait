@@ -3,7 +3,7 @@
 #![feature(const_convert)]
 #![feature(const_index)]
 #![feature(ptr_metadata)]
-#![feature(generic_const_exprs)]
+#![feature(gca_min_const_items, gca_const_items, inherent_associated_types)]
 
 //! A trait for any array, with item as an associated type, and length as an assiciated constant.
 //!
@@ -25,7 +25,6 @@
 //!
 //! ```rust
 //! #![feature(const_trait_impl)]
-//! #![feature(generic_const_exprs)]
 //!
 //! use array_trait::*;
 //!
@@ -35,8 +34,6 @@
 //!
 //! /// The trait can be used in a function like this:
 //! const fn first<'a, T: ~const Array>(array: &'a T) -> Option<&'a <T as AsSlice>::Elem>
-//! where
-//!     [(); T::LENGTH]: // This is required for now.
 //! {
 //!     array.as_array().first()
 //! }
@@ -54,8 +51,6 @@
 //! # Examples
 //!
 //! ```rust
-//! #![feature(generic_const_exprs)]
-//!
 //! use array_trait::*;
 //!
 //! type Mat2x3 = [[i8; 3]; 2];

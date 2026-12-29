@@ -1,4 +1,4 @@
-use core::pin::Pin;
+use core::{gca, pin::Pin};
 
 use slice_trait::AsSlice;
 
@@ -20,16 +20,19 @@ pub const trait AsArray: ~const AsSlice
     /// assert_eq!(<[f32; L]>::LENGTH, array.len());
     /// ```
     /// 
-    /// ## Example 2: Generic const-expression usage
-    /// This can be used in const-expressions as shown below.
+    /// ## Example 2: Generic const-item usage
+    /// This can be used in const-item as shown below.
     /// 
     /// ```rust
-    /// #![feature(generic_const_exprs)]
-    /// #![feature(iter_array_chunks)]
+    /// #![feature(iter_array_chunks, gca_min_const_items, gca_const_items, generic_const_items)]
     /// 
+    /// use core::gca;
+    ///
     /// use array_trait::*;
+    ///
+    /// const HALF<const N: usize>: usize = N/2;
     /// 
-    /// fn first_half<T: Array>(array: T) -> [<T as AsSlice>::Elem; T::LENGTH/2]
+    /// fn first_half<T: Array>(array: T) -> [<T as AsSlice>::Elem; gca!(HALF::<{gca!(T::LENGTH)}>)]
     /// {
     ///     array.into_iter().array_chunks().next().unwrap()
     /// }
@@ -46,7 +49,7 @@ pub const trait AsArray: ~const AsSlice
     /// In this case, the compiler does not automatically know that the type with the [Array](Array)-trait is an actual array.
     /// This method lets you tell the compiler that you are now working with an actual array, and not just something
     /// which implements the trait [Array](Array).
-    fn as_array(&self) -> &[Self::Elem; Self::LENGTH];
+    fn as_array(&self) -> &[Self::Elem; gca!(Self::LENGTH)];
     
     /// Returns self as a mutable array-slice
     /// 
@@ -56,16 +59,16 @@ pub const trait AsArray: ~const AsSlice
     /// In this case, the compiler does not automatically know that the type with the [Array](Array)-trait is an actual array.
     /// This method lets you tell the compiler that you are now working with an actual array, and not just something
     /// which implements the trait [Array](Array).
-    fn as_mut_array(&mut self) -> &mut [Self::Elem; Self::LENGTH];
+    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(Self::LENGTH)];
 
     /// Returns self as a pinned array-slice
-    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; Self::LENGTH]>
+    fn as_pin_array(self: Pin<&Self>) -> Pin<&[Self::Elem; gca!(Self::LENGTH)]>
     {
         unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_array())}
     }
 
     /// Returns self as a pinned mutable array-slice
-    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; Self::LENGTH]>
+    fn as_pin_mut_array(self: Pin<&mut Self>) -> Pin<&mut [Self::Elem; gca!(Self::LENGTH)]>
     {
         unsafe {Pin::new_unchecked(Pin::into_inner_unchecked(self).as_mut_array())}
     }
@@ -75,11 +78,11 @@ const impl<T, const LENGTH: usize> AsArray for [T; LENGTH]
 {
     const LENGTH: usize = LENGTH;
 
-    fn as_array(&self) -> &[Self::Elem; Self::LENGTH]
+    fn as_array(&self) -> &[Self::Elem; gca!(Self::LENGTH)]
     {
         unsafe {core::mem::transmute(self)}
     }
-    fn as_mut_array(&mut self) -> &mut [Self::Elem; Self::LENGTH]
+    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(Self::LENGTH)]
     {
         unsafe {core::mem::transmute(self)}
     }
@@ -93,12 +96,12 @@ where
 {
     const LENGTH: usize = T::LENGTH;
 
-    fn as_array(&self) -> &[Self::Elem; T::LENGTH]
+    fn as_array(&self) -> &[Self::Elem; gca!(T::LENGTH)]
     {
         let arr: &T = self;
         unsafe {core::mem::transmute(arr.as_array())}
     }
-    fn as_mut_array(&mut self) -> &mut [Self::Elem; T::LENGTH]
+    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(T::LENGTH)]
     {
         let arr: &mut T = self;
         unsafe {core::mem::transmute(arr.as_mut_array())}
@@ -110,12 +113,12 @@ const impl<T, const N: usize> AsArray for alloc::boxed::Box<[T; N]>
 {
     const LENGTH: usize = N;
 
-    fn as_array(&self) -> &[Self::Elem; Self::LENGTH]
+    fn as_array(&self) -> &[Self::Elem; gca!(Self::LENGTH)]
     {
         let a: &[T; N] = self;
         unsafe {core::mem::transmute(a)}
     }
-    fn as_mut_array(&mut self) -> &mut [Self::Elem; Self::LENGTH]
+    fn as_mut_array(&mut self) -> &mut [Self::Elem; gca!(Self::LENGTH)]
     {
         let a: &mut [T; N] = self;
         unsafe {core::mem::transmute(a)}
